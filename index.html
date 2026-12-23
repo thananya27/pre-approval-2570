@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>พรีวงเงินประจำเดือน พ.ศ. 2570</title>
+  <title>พรีวงเงินประจำเดือนธันวาคม 2569</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,12 +23,12 @@
     /* Custom scrollbar and subtle pastel polish */
     body {
       font-family: 'Prompt', 'Sarabun', 'Noto Sans Thai', sans-serif;
-      background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       color: #1e293b;
     }
     .table-scroll::-webkit-scrollbar {
-      height: 9px;
-      width: 9px;
+      height: 8px;
+      width: 8px;
     }
     .table-scroll::-webkit-scrollbar-track {
       background: #f1f5f9;
@@ -51,28 +51,6 @@
       left: 0;
       z-index: 20;
     }
-    .customer-textarea {
-      width: 100%;
-      min-width: 340px;
-      min-height: 54px;
-      line-height: 1.55;
-      resize: vertical;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .customer-textarea:focus {
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
-    }
-    .note-textarea {
-      width: 100%;
-      min-width: 240px;
-      min-height: 54px;
-      line-height: 1.5;
-      resize: vertical;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
     @media print {
       body {
         background: #ffffff !important;
@@ -83,14 +61,8 @@
       .tab-panel {
         display: block !important;
       }
-      .shadow-sm, .shadow-xs, .shadow-md {
+      .shadow-sm, .shadow-xs {
         box-shadow: none !important;
-      }
-      .customer-textarea, .note-textarea {
-        border: none !important;
-        padding: 0 !important;
-        min-height: auto !important;
-        overflow: visible !important;
       }
     }
   </style>
@@ -100,7 +72,7 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   <!-- Confirm Modal (replaces confirm) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-100">
       <h3 class="text-lg font-semibold text-slate-800" id="confirmTitle">ยืนยันการดำเนินการ</h3>
       <p class="mt-2 text-sm text-slate-600" id="confirmMessage">คุณต้องการดำเนินการต่อหรือไม่?</p>
@@ -116,7 +88,7 @@
   </div>
 
   <!-- Edit Sales Names Modal -->
-  <div id="salesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+  <div id="salesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -143,7 +115,7 @@
   </div>
 
   <!-- Holiday Settings Modal -->
-  <div id="holidayModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+  <div id="holidayModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
     <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -175,12 +147,12 @@
   </div>
 
   <!-- Main Container -->
-  <div class="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl px-3 py-5 sm:px-6 lg:px-8">
     <!-- Top Header -->
-    <header class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+    <header class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/70">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-rose-50 px-3.5 py-1 text-xs font-medium text-rose-700 border border-rose-200/70">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700 border border-rose-100">
             <span id="workingDaysBadge">📅 วันทำการ (ตัดเสาร์-อาทิตย์)</span>
           </div>
           <h1 id="mainTitle" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-800">
@@ -219,7 +191,7 @@
       </div>
 
       <!-- Year & Month Selector Bar -->
-      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3 border border-slate-200/80 no-print">
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3 border border-slate-200/70 no-print">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-600">ปี พ.ศ.:</span>
           <select id="yearSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
@@ -299,7 +271,7 @@
 
     <!-- TAB 1: DAILY ENTRY -->
     <section id="tab-daily" class="tab-panel mt-6 space-y-5">
-      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/70">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg sm:text-xl font-semibold text-slate-800">สรุปพรีวงเงินประจำวัน</h2>
@@ -318,27 +290,24 @@
         </div>
 
         <!-- Daily Entry Table -->
-        <div class="mt-5 table-scroll overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
-          <table class="min-w-[1160px] w-full border-collapse text-sm">
+        <div class="mt-5 table-scroll overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="min-w-full border-collapse text-sm">
             <thead>
-              <tr class="bg-gradient-to-r from-rose-100 via-rose-50 to-amber-50 text-rose-950">
-                <th class="border-b border-r border-rose-200/80 px-3 py-3.5 text-center font-semibold w-16">ลำดับ</th>
-                <th class="border-b border-r border-rose-200/80 px-4 py-3.5 text-left font-semibold w-48">Sales</th>
-                <th class="border-b border-r border-rose-200/80 px-3 py-3.5 text-center font-semibold w-32">จำนวน (เคส)</th>
-                <th class="border-b border-r border-rose-200/80 px-4 py-3.5 text-left font-semibold min-w-[380px]">
-                  รายชื่อลูกค้า
-                  <span class="ml-1.5 text-[11px] font-normal text-rose-700/80"</span>
-                </th>
-                <th class="border-b border-rose-200/80 px-4 py-3.5 text-left font-semibold min-w-[260px]">หมายเหตุ</th>
+              <tr class="bg-rose-100/80 text-rose-950">
+                <th class="border-b border-r border-rose-200/80 px-3 py-3 text-center font-semibold w-16">ลำดับ</th>
+                <th class="border-b border-r border-rose-200/80 px-4 py-3 text-left font-semibold min-w-[160px]">Sales</th>
+                <th class="border-b border-r border-rose-200/80 px-3 py-3 text-center font-semibold w-36">จำนวน (เคส)</th>
+                <th class="border-b border-r border-rose-200/80 px-4 py-3 text-left font-semibold min-w-[220px]">รายชื่อลูกค้า</th>
+                <th class="border-b border-rose-200/80 px-4 py-3 text-left font-semibold min-w-[200px]">หมายเหตุ</th>
               </tr>
             </thead>
             <tbody id="dailyTableBody"></tbody>
             <tfoot>
               <tr class="bg-rose-100/90 font-semibold text-rose-950">
-                <td colspan="2" class="border-t border-r border-rose-200 px-4 py-3.5 text-center">รวมทั้งหมดวันนี้</td>
-                <td id="dailyTotalCases" class="border-t border-r border-rose-200 px-3 py-3.5 text-center text-base font-bold">0</td>
-                <td colspan="2" class="border-t border-rose-200 px-4 py-3.5 text-xs text-rose-800/90">
-                  * บันทึกลง localStorage และซิงก์ Google Sheets เมื่อกดปุ่มบันทึก • สามารถลากขอบล่างของช่องรายชื่อลูกค้าเพื่อขยายเพิ่มได้
+                <td colspan="2" class="border-t border-r border-rose-200 px-4 py-3 text-center">รวมทั้งหมดวันนี้</td>
+                <td id="dailyTotalCases" class="border-t border-r border-rose-200 px-3 py-3 text-center text-base font-bold">0</td>
+                <td colspan="2" class="border-t border-rose-200 px-4 py-3 text-xs text-rose-800/80">
+                  * บันทึกลง localStorage อัตโนมัติเมื่อกดปุ่มบันทึก
                 </td>
               </tr>
             </tfoot>
@@ -362,6 +331,7 @@
 
     <!-- TAB 2: MONTHLY SUMMARY -->
     <section id="tab-monthly" class="tab-panel mt-6 hidden space-y-5">
+      <!-- KPI Cards -->
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="rounded-3xl bg-amber-50/90 border border-amber-200/80 p-5 shadow-xs">
           <div class="flex items-center gap-2 text-sm font-semibold text-amber-900">
@@ -377,11 +347,12 @@
         </div>
       </div>
 
-      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <!-- Monthly Matrix Table -->
+      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/70">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
           <div>
             <h2 class="text-lg sm:text-xl font-semibold text-slate-800">สรุปพรีวงเงินรายเดือน (รายวัน)</h2>
-            <p id="monthlySubtitle" class="text-xs sm:text-sm text-slate-500">ตารางรายบุคคล 10 คน แยกตามวันทำการ</p>
+            <p class="text-xs sm:text-sm text-slate-500">ตารางรายบุคคล 10 คน × 21 วันทำการของเดือนธันวาคม 2569</p>
           </div>
           <button id="copyMonthlyCsvBtn" type="button" class="self-start sm:self-auto rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
             📋 คัดลอกตาราง (CSV/TSV)
@@ -400,6 +371,7 @@
 
     <!-- TAB 3: WEEKLY SUMMARY -->
     <section id="tab-weekly" class="tab-panel mt-6 hidden space-y-5">
+      <!-- KPI Cards -->
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="rounded-3xl bg-amber-50/90 border border-amber-200/80 p-5 shadow-xs">
           <div class="flex items-center gap-2 text-sm font-semibold text-amber-900">
@@ -415,7 +387,8 @@
         </div>
       </div>
 
-      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <!-- Weekly Table -->
+      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/70">
         <div class="mb-4">
           <h2 id="weeklyHeading" class="text-lg sm:text-xl font-semibold text-slate-800">สรุปพรีวงเงินรายสัปดาห์ (Weekly Summary)</h2>
           <p class="text-xs sm:text-sm text-slate-500">แบ่งตามสัปดาห์ของเดือนที่เลือก พร้อมรวมเคสรายบุคคลและหมายเหตุ/สถานะ</p>
@@ -448,7 +421,7 @@
         </div>
       </div>
 
-      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/70">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg sm:text-xl font-semibold text-slate-800">ภาพรวมทั้ง 12 เดือน (พ.ศ. 2570 / ค.ศ. 2027)</h2>
@@ -467,12 +440,23 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. Constants & Configuration
+    // =========================================================================
     const STORAGE_KEY = 'pre_approval_multi_year_v1';
     const LEGACY_STORAGE_KEY = 'pre_approval_dec_2569_v1';
 
     const DEFAULT_SALES = [
-      'พี่กรรณ', 'พี่แอ้', 'พี่จินต์', 'พี่ตั๊ก', 'พี่ปัท',
-      'พี่บุ๋ม', 'เซลล์ 7', 'เซลล์ 8', 'เซลล์ 9', 'เซลล์ 10',
+      'พี่กรรณ',
+      'พี่แอ้',
+      'พี่จินต์',
+      'พี่ตั๊ก',
+      'พี่ปัท',
+      'พี่โฟล์ค',
+      'พี่บุ๋ม',
+      'เซลล์ 8',
+      'เซลล์ 9',
+      'เซลล์ 10',
     ];
 
     const SALES_COLORS = [
@@ -505,6 +489,7 @@
 
     const THAI_DOW = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 
+    // Default Thai public holidays (ISO YYYY-MM-DD)
     const DEFAULT_HOLIDAYS = {
       2569: [
         { date: '2026-12-07', label: 'วันหยุดชดเชยวันพ่อแห่งชาติ', enabled: true },
@@ -532,8 +517,13 @@
       ],
     };
 
-    function pad2(n) { return String(n).padStart(2, '0'); }
-    function periodKey(beYear, month) { return `${beYear}-${pad2(month)}`; }
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function periodKey(beYear, month) {
+      return `${beYear}-${pad2(month)}`;
+    }
 
     function getWorkingDays(beYear, month, holidaysByYear, excludeHolidays) {
       const ceYear = beYear - 543;
@@ -543,6 +533,7 @@
           ? (holidaysByYear[beYear] || []).filter((h) => h.enabled !== false).map((h) => h.date)
           : []
       );
+
       const mInfo = THAI_MONTHS[month - 1];
       const result = [];
       let weekCounter = 0;
@@ -551,16 +542,21 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const dt = new Date(ceYear, month - 1, d);
         const dowIdx = dt.getDay();
-        if (dowIdx === 0 || dowIdx === 6) continue;
+        if (dowIdx === 0 || dowIdx === 6) continue; // skip Sat/Sun
+
         const iso = `${ceYear}-${pad2(month)}-${pad2(d)}`;
         if (disabledSet.has(iso)) continue;
+
+        // Group consecutive workweeks using ISO-like week bucket
         const weekBucket = Math.floor((d - 1) / 7);
         if (weekBucket !== prevWeekKey) {
           weekCounter += 1;
           prevWeekKey = weekBucket;
         }
+
         result.push({
-          day: d, iso,
+          day: d,
+          iso,
           label: `${d} ${mInfo.short}`,
           thaiDate: `${d} ${mInfo.full} ${beYear}`,
           dow: THAI_DOW[dowIdx],
@@ -570,6 +566,9 @@
       return result;
     }
 
+    // =========================================================================
+    // 2. State Management
+    // =========================================================================
     function createEmptyPeriodRecords(days) {
       const rec = {};
       days.forEach((d) => {
@@ -590,7 +589,7 @@
           2570: DEFAULT_HOLIDAYS[2570].map((h) => ({ ...h })),
         },
         recordsByPeriod: {},
-        weeklyNotes: {},
+        weeklyNotes: {}, // key: `${beYear}-${MM}-W${w}` -> string
         lastSaved: null,
       };
     }
@@ -599,24 +598,38 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const base = createEmptyState();
+
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.sales) && parsed.sales.length === 10) {
             base.sales = parsed.sales.map((s, i) => String(s || DEFAULT_SALES[i]).trim() || DEFAULT_SALES[i]);
           }
-          if (typeof parsed.excludeHolidays === 'boolean') base.excludeHolidays = parsed.excludeHolidays;
+          if (typeof parsed.excludeHolidays === 'boolean') {
+            base.excludeHolidays = parsed.excludeHolidays;
+          }
           [2569, 2570].forEach((yr) => {
-            if (Array.isArray(parsed.holidays?.[yr])) base.holidays[yr] = parsed.holidays[yr];
+            if (Array.isArray(parsed.holidays?.[yr])) {
+              base.holidays[yr] = parsed.holidays[yr];
+            }
           });
-          if (parsed.recordsByPeriod && typeof parsed.recordsByPeriod === 'object') base.recordsByPeriod = parsed.recordsByPeriod;
-          if (parsed.weeklyNotes && typeof parsed.weeklyNotes === 'object') base.weeklyNotes = parsed.weeklyNotes;
+          if (parsed.recordsByPeriod && typeof parsed.recordsByPeriod === 'object') {
+            base.recordsByPeriod = parsed.recordsByPeriod;
+          }
+          if (parsed.weeklyNotes && typeof parsed.weeklyNotes === 'object') {
+            base.weeklyNotes = parsed.weeklyNotes;
+          }
           base.lastSaved = parsed.lastSaved || null;
         } else {
+          // Migrate legacy 2569-12 data if present
           const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
           if (legacyRaw) {
             const legacy = JSON.parse(legacyRaw);
-            if (Array.isArray(legacy.sales) && legacy.sales.length === 10) base.sales = legacy.sales;
-            if (legacy.records) base.recordsByPeriod['2569-12'] = legacy.records;
+            if (Array.isArray(legacy.sales) && legacy.sales.length === 10) {
+              base.sales = legacy.sales;
+            }
+            if (legacy.records) {
+              base.recordsByPeriod['2569-12'] = legacy.records;
+            }
             base.lastSaved = legacy.lastSaved || null;
           }
         }
@@ -630,15 +643,19 @@
     let state = loadState();
     let activeTab = 'daily';
     let currentYear = 2570;
-    let currentMonth = 1;
+    let currentMonth = 1; // Jan 2570 default
     let selectedDay = 1;
 
     function ensurePeriodRecords(beYear, month) {
       const key = periodKey(beYear, month);
-      if (!state.recordsByPeriod[key]) state.recordsByPeriod[key] = {};
+      if (!state.recordsByPeriod[key]) {
+        state.recordsByPeriod[key] = {};
+      }
       const days = getWorkingDays(beYear, month, state.holidays, state.excludeHolidays);
       days.forEach((d) => {
-        if (!state.recordsByPeriod[key][d.day]) state.recordsByPeriod[key][d.day] = {};
+        if (!state.recordsByPeriod[key][d.day]) {
+          state.recordsByPeriod[key][d.day] = {};
+        }
         for (let i = 0; i < 10; i++) {
           const item = state.recordsByPeriod[key][d.day][i] || {};
           const countNum = Number(item.count);
@@ -663,6 +680,9 @@
       }
     }
 
+    // =========================================================================
+    // 3. UI Helpers
+    // =========================================================================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -687,8 +707,10 @@
       document.getElementById('confirmMessage').textContent = message;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
       const okBtn = document.getElementById('confirmOkBtn');
       const cancelBtn = document.getElementById('confirmCancelBtn');
+
       const cleanup = () => {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -697,6 +719,7 @@
       };
       const handleOk = () => { cleanup(); onOk(); };
       const handleCancel = () => cleanup();
+
       okBtn.addEventListener('click', handleOk);
       cancelBtn.addEventListener('click', handleCancel);
     }
@@ -704,7 +727,10 @@
     function updateLastSavedLabel() {
       const el = document.getElementById('lastSavedText');
       if (!el) return;
-      if (!state.lastSaved) { el.textContent = 'ยังไม่มีการบันทึกในรอบนี้'; return; }
+      if (!state.lastSaved) {
+        el.textContent = 'ยังไม่มีการบันทึกในรอบนี้';
+        return;
+      }
       const dt = new Date(state.lastSaved);
       el.textContent = `บันทึกล่าสุด: ${dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     }
@@ -717,19 +743,20 @@
         .replace(/"/g, '&quot;');
     }
 
-    function autoGrowTextarea(el) {
-      if (!el) return;
-      el.style.height = 'auto';
-      const lineCount = (el.value || '').split('\n').length;
-      const minHeight = Math.max(54, lineCount * 24 + 14);
-      el.style.height = Math.max(el.scrollHeight, minHeight) + 'px';
-    }
-
+    // =========================================================================
+    // 4. Calculation Logic (Tie-Aware Top Cases)
+    // =========================================================================
     function computeTopCasesText(totalsBySales) {
       const maxVal = Math.max(...totalsBySales);
-      if (!Number.isFinite(maxVal) || maxVal <= 0) return '-';
+      if (!Number.isFinite(maxVal) || maxVal <= 0) {
+        return '-';
+      }
       const winners = [];
-      totalsBySales.forEach((val, idx) => { if (val === maxVal) winners.push(state.sales[idx]); });
+      totalsBySales.forEach((val, idx) => {
+        if (val === maxVal) {
+          winners.push(state.sales[idx]);
+        }
+      });
       return `${winners.join(', ')} (${maxVal} เคส)`;
     }
 
@@ -738,6 +765,7 @@
       const perSales = Array(10).fill(0);
       const perDay = {};
       days.forEach((d) => { perDay[d.day] = 0; });
+
       days.forEach((d) => {
         for (let i = 0; i < 10; i++) {
           const c = Number(records[d.day]?.[i]?.count || 0);
@@ -745,6 +773,7 @@
           perDay[d.day] += c;
         }
       });
+
       const grandTotal = perSales.reduce((a, b) => a + b, 0);
       return { days, records, perSales, perDay, grandTotal };
     }
@@ -753,9 +782,12 @@
       const { days, records } = ensurePeriodRecords(beYear, month);
       const weekMap = new Map();
       days.forEach((d) => {
-        if (!weekMap.has(d.week)) weekMap.set(d.week, { id: d.week, days: [] });
+        if (!weekMap.has(d.week)) {
+          weekMap.set(d.week, { id: d.week, days: [] });
+        }
         weekMap.get(d.week).days.push(d);
       });
+
       const weeks = Array.from(weekMap.values()).map((w) => {
         const first = w.days[0];
         const last = w.days[w.days.length - 1];
@@ -767,8 +799,10 @@
           days: w.days,
         };
       });
+
       const perSalesWeeks = Array.from({ length: 10 }, () => Array(weeks.length).fill(0));
       const perWeekTotal = Array(weeks.length).fill(0);
+
       weeks.forEach((w, wIdx) => {
         w.days.forEach((d) => {
           for (let i = 0; i < 10; i++) {
@@ -778,6 +812,7 @@
           }
         });
       });
+
       const perSalesTotal = perSalesWeeks.map((row) => row.reduce((a, b) => a + b, 0));
       const grandTotal = perSalesTotal.reduce((a, b) => a + b, 0);
       return { weeks, perSalesWeeks, perWeekTotal, perSalesTotal, grandTotal };
@@ -786,16 +821,23 @@
     function computeYearlyTotals(beYear) {
       const perSalesMonths = Array.from({ length: 10 }, () => Array(12).fill(0));
       const perMonthTotal = Array(12).fill(0);
+
       for (let m = 1; m <= 12; m++) {
         const { perSales, grandTotal } = computeMonthlyTotals(beYear, m);
         perMonthTotal[m - 1] = grandTotal;
-        for (let i = 0; i < 10; i++) perSalesMonths[i][m - 1] = perSales[i];
+        for (let i = 0; i < 10; i++) {
+          perSalesMonths[i][m - 1] = perSales[i];
+        }
       }
+
       const perSalesTotal = perSalesMonths.map((row) => row.reduce((a, b) => a + b, 0));
       const grandTotal = perMonthTotal.reduce((a, b) => a + b, 0);
       return { perSalesMonths, perMonthTotal, perSalesTotal, grandTotal };
     }
 
+    // =========================================================================
+    // 5. Render Functions
+    // =========================================================================
     function renderHeaderMeta() {
       const mInfo = THAI_MONTHS[currentMonth - 1];
       const days = getWorkingDays(currentYear, currentMonth, state.holidays, state.excludeHolidays);
@@ -803,17 +845,26 @@
       document.getElementById('mainTitle').textContent = `พรีวงเงินประจำเดือน${mInfo.full} ${currentYear}`;
       document.getElementById('workingDaysBadge').textContent =
         `📅 ${days.length} วันทำการ (${mInfo.short} ${currentYear} • ตัดเสาร์-อาทิตย์${state.excludeHolidays ? 'และวันหยุด' : ''})`;
-      document.getElementById('monthlySubtitle').textContent =
-        `ตารางรายบุคคล 10 คน × ${days.length} วันทำการของเดือน${mInfo.full} ${currentYear}`;
+
       document.getElementById('yearSelect').value = String(currentYear);
       document.getElementById('excludeHolidaysToggle').checked = state.excludeHolidays;
 
       const chips = document.getElementById('monthChips');
       chips.innerHTML = THAI_MONTHS.map((m) => {
         const active = m.month === currentMonth;
-        return `<button type="button" data-month="${m.month}" class="month-chip rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
-          active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-        }">${m.short}</button>`;
+        return `
+          <button
+            type="button"
+            data-month="${m.month}"
+            class="month-chip rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+              active
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            ${m.short}
+          </button>
+        `;
       }).join('');
 
       document.querySelectorAll('.month-chip').forEach((btn) => {
@@ -841,6 +892,7 @@
     function renderDaySelect() {
       const days = getWorkingDays(currentYear, currentMonth, state.holidays, state.excludeHolidays);
       const select = document.getElementById('daySelect');
+
       if (!days.length) {
         select.innerHTML = `<option value="">ไม่มีวันทำการ</option>`;
         document.getElementById('dailyDateSubtitle').textContent = 'ไม่มีวันทำการในเดือนนี้ตามเงื่อนไขที่เลือก';
@@ -848,12 +900,18 @@
         document.getElementById('nextDayBtn').disabled = true;
         return;
       }
-      if (!days.some((d) => d.day === selectedDay)) selectedDay = days[0].day;
+
+      if (!days.some((d) => d.day === selectedDay)) {
+        selectedDay = days[0].day;
+      }
+
       select.innerHTML = days
         .map((d) => `<option value="${d.day}" ${d.day === selectedDay ? 'selected' : ''}>${d.label} (${d.dow})</option>`)
         .join('');
+
       const info = days.find((d) => d.day === selectedDay) || days[0];
       document.getElementById('dailyDateSubtitle').textContent = `วันที่ : ${info.thaiDate} (${info.dow})`;
+
       const idx = days.findIndex((d) => d.day === selectedDay);
       document.getElementById('prevDayBtn').disabled = idx <= 0;
       document.getElementById('nextDayBtn').disabled = idx >= days.length - 1;
@@ -874,36 +932,44 @@
           const color = SALES_COLORS[i % SALES_COLORS.length];
 
           return `
-            <tr style="background-color: ${color.bg}55;" class="transition hover:brightness-[0.99] align-top">
-              <td class="border-b border-r border-slate-200/80 px-3 py-3 text-center font-medium text-slate-700">${i + 1}</td>
-              <td class="border-b border-r border-slate-200/80 px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
+            <tr style="background-color: ${color.bg}66;" class="transition hover:brightness-[0.98]">
+              <td class="border-b border-r border-slate-200/80 px-3 py-2.5 text-center font-medium text-slate-700">${i + 1}</td>
+              <td class="border-b border-r border-slate-200/80 px-4 py-2.5 font-semibold text-slate-800">
                 <span class="inline-flex items-center gap-2">
                   <span class="h-2.5 w-2.5 rounded-full shrink-0" style="background-color: ${color.dot};"></span>
                   ${escapeHtml(name)}
                 </span>
               </td>
-              <td class="border-b border-r border-slate-200/80 px-2.5 py-2.5 text-center">
+              <td class="border-b border-r border-slate-200/80 px-2 py-2 text-center">
                 <input
-                  type="number" min="0" step="1"
-                  data-sales-idx="${i}" data-field="count" value="${count}"
-                  class="daily-input w-24 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-center font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  type="number"
+                  min="0"
+                  step="1"
+                  data-sales-idx="${i}"
+                  data-field="count"
+                  value="${count}"
+                  class="daily-input w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-center font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
               </td>
-              <td class="border-b border-r border-slate-200/80 px-3 py-2.5">
-                <textarea
-                  rows="2"
-                  data-sales-idx="${i}" data-field="customers"
-                  placeholder="ระบุรายชื่อลูกค้า"
-                  class="daily-input customer-textarea rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-                >${escapeHtml(item.customers)}</textarea>
+              <td class="border-b border-r border-slate-200/80 px-2 py-2">
+                <input
+                  type="text"
+                  data-sales-idx="${i}"
+                  data-field="customers"
+                  value="${escapeHtml(item.customers)}"
+                  placeholder="ระบุรายชื่อลูกค้า..."
+                  class="daily-input w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 focus:border-indigo-500 focus:outline-none"
+                />
               </td>
-              <td class="border-b border-slate-200/80 px-3 py-2.5">
-                <textarea
-                  rows="2"
-                  data-sales-idx="${i}" data-field="note"
+              <td class="border-b border-slate-200/80 px-2 py-2">
+                <input
+                  type="text"
+                  data-sales-idx="${i}"
+                  data-field="note"
+                  value="${escapeHtml(item.note)}"
                   placeholder="หมายเหตุ..."
-                  class="daily-input note-textarea rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
-                >${escapeHtml(item.note)}</textarea>
+                  class="daily-input w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 focus:border-indigo-500 focus:outline-none"
+                />
               </td>
             </tr>
           `;
@@ -916,25 +982,24 @@
 
     function bindDailyInputListeners() {
       document.querySelectorAll('.daily-input').forEach((input) => {
-        if (input.tagName === 'TEXTAREA') {
-          autoGrowTextarea(input);
-        }
         input.addEventListener('input', (e) => {
           const idx = Number(e.target.dataset.salesIdx);
           const field = e.target.dataset.field;
           const { records } = ensurePeriodRecords(currentYear, currentMonth);
           if (!records[selectedDay]) records[selectedDay] = {};
-          if (!records[selectedDay][idx]) records[selectedDay][idx] = { count: 0, customers: '', note: '' };
-
+          if (!records[selectedDay][idx]) {
+            records[selectedDay][idx] = { count: 0, customers: '', note: '' };
+          }
           if (field === 'count') {
             const val = Math.max(0, Math.floor(Number(e.target.value) || 0));
             records[selectedDay][idx].count = val;
             let sum = 0;
-            for (let i = 0; i < 10; i++) sum += Number(records[selectedDay][i]?.count || 0);
+            for (let i = 0; i < 10; i++) {
+              sum += Number(records[selectedDay][i]?.count || 0);
+            }
             document.getElementById('dailyTotalCases').textContent = sum.toLocaleString('th-TH');
           } else {
             records[selectedDay][idx][field] = e.target.value;
-            if (e.target.tagName === 'TEXTAREA') autoGrowTextarea(e.target);
           }
         });
       });
@@ -942,10 +1007,12 @@
 
     function renderMonthlySummary() {
       const { days, records, perSales, perDay, grandTotal } = computeMonthlyTotals(currentYear, currentMonth);
+
       document.getElementById('monthlyTopCases').textContent = computeTopCasesText(perSales);
       document.getElementById('monthlyTotalCases').textContent = `${grandTotal.toLocaleString('th-TH')} เคส`;
 
-      document.getElementById('monthlyTableHead').innerHTML = `
+      const thead = document.getElementById('monthlyTableHead');
+      thead.innerHTML = `
         <tr class="bg-slate-800 text-white">
           <th class="sticky-header-col bg-slate-800 border-b border-r border-slate-700 px-3 py-3 text-left font-semibold min-w-[140px]">ชื่อเซลล์</th>
           ${days.map((d) => `<th class="border-b border-r border-slate-700 px-2.5 py-2.5 text-center font-medium whitespace-nowrap">${d.label}</th>`).join('')}
@@ -953,25 +1020,34 @@
         </tr>
       `;
 
-      document.getElementById('monthlyTableBody').innerHTML = state.sales
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = state.sales
         .map((name, i) => {
           const color = SALES_COLORS[i % SALES_COLORS.length];
-          const cells = days.map((d) => {
-            const val = Number(records[d.day]?.[i]?.count || 0);
-            return `<td class="border-b border-r border-slate-200 px-2 py-2 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`;
-          }).join('');
+          const cells = days
+            .map((d) => {
+              const val = Number(records[d.day]?.[i]?.count || 0);
+              return `<td class="border-b border-r border-slate-200 px-2 py-2 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`;
+            })
+            .join('');
+
           return `
             <tr style="background-color: ${color.bg}55;">
               <td class="sticky-col border-b border-r border-slate-200 px-3 py-2 font-semibold text-slate-800 whitespace-nowrap" style="background-color: ${color.bg};">
-                <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full" style="background-color: ${color.dot};"></span>${escapeHtml(name)}</span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full" style="background-color: ${color.dot};"></span>
+                  ${escapeHtml(name)}
+                </span>
               </td>
               ${cells}
               <td class="border-b border-slate-200 px-3 py-2 text-center font-bold text-indigo-900 bg-indigo-50/70">${perSales[i]}</td>
             </tr>
           `;
-        }).join('');
+        })
+        .join('');
 
-      document.getElementById('monthlyTableFoot').innerHTML = `
+      const tfoot = document.getElementById('monthlyTableFoot');
+      tfoot.innerHTML = `
         <tr class="bg-slate-100 font-bold text-slate-900">
           <td class="sticky-col bg-slate-100 border-t border-r border-slate-300 px-3 py-2.5 text-left">ยอดรวมรายวัน</td>
           ${days.map((d) => `<td class="border-t border-r border-slate-300 px-2 py-2.5 text-center">${perDay[d.day]}</td>`).join('')}
@@ -983,38 +1059,59 @@
     function renderWeeklySummary() {
       const { weeks, perSalesWeeks, perWeekTotal, perSalesTotal, grandTotal } = computeWeeklyTotals(currentYear, currentMonth);
       const mInfo = THAI_MONTHS[currentMonth - 1];
+
       document.getElementById('weeklyHeading').textContent = `สรุปพรีวงเงินรายสัปดาห์ (${mInfo.full} ${currentYear})`;
       document.getElementById('weeklyTopCases').textContent = computeTopCasesText(perSalesTotal);
       document.getElementById('weeklyTotalCases').textContent = `${grandTotal.toLocaleString('th-TH')} เคส`;
 
-      document.getElementById('weeklyTableHead').innerHTML = `
+      const thead = document.getElementById('weeklyTableHead');
+      thead.innerHTML = `
         <tr class="bg-sky-700/90 text-white">
           <th class="border-b border-r border-sky-800/40 px-4 py-3 text-left font-semibold min-w-[160px]">ชื่อเซลล์</th>
-          ${weeks.map((w) => `<th class="border-b border-r border-sky-800/40 px-3 py-3 text-center font-semibold">${w.label}<br><span class="text-[11px] font-normal text-sky-100">${w.range}</span></th>`).join('')}
+          ${weeks
+            .map(
+              (w) =>
+                `<th class="border-b border-r border-sky-800/40 px-3 py-3 text-center font-semibold">${w.label}<br><span class="text-[11px] font-normal text-sky-100">${w.range}</span></th>`
+            )
+            .join('')}
           <th class="border-b border-r border-sky-800/40 px-4 py-3 text-center font-semibold bg-sky-800/90">รวมเคสรายบุคคล<br><span class="text-[11px] font-normal text-sky-100">(Total Cases)</span></th>
-          <th class="border-b border-sky-800/40 px-4 py-3 text-left font-semibold min-w-[200px]">หมายเหตุ / สถานะ</th>
+          <th class="border-b border-sky-800/40 px-4 py-3 text-left font-semibold min-w-[180px]">หมายเหตุ / สถานะ</th>
         </tr>
       `;
 
-      document.getElementById('weeklyTableBody').innerHTML = state.sales
+      const tbody = document.getElementById('weeklyTableBody');
+      tbody.innerHTML = state.sales
         .map((name, i) => {
           const color = SALES_COLORS[i % SALES_COLORS.length];
           const noteKey = `${periodKey(currentYear, currentMonth)}-S${i}`;
           const noteVal = state.weeklyNotes[noteKey] || '';
-          const weekCells = perSalesWeeks[i].map((val) => `<td class="border-b border-r border-slate-200 px-3 py-2.5 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`).join('');
+          const weekCells = perSalesWeeks[i]
+            .map((val) => `<td class="border-b border-r border-slate-200 px-3 py-2.5 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`)
+            .join('');
+
           return `
             <tr style="background-color: ${color.bg}55;">
               <td class="border-b border-r border-slate-200 px-4 py-2.5 font-semibold text-slate-800">
-                <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full" style="background-color: ${color.dot};"></span>${escapeHtml(name)}</span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full" style="background-color: ${color.dot};"></span>
+                  ${escapeHtml(name)}
+                </span>
               </td>
               ${weekCells}
               <td class="border-b border-r border-slate-200 px-4 py-2.5 text-center font-bold text-sky-950 bg-sky-50/80">${perSalesTotal[i]}</td>
               <td class="border-b border-slate-200 px-2 py-1.5">
-                <input type="text" data-weekly-note="${noteKey}" value="${escapeHtml(noteVal)}" placeholder="สถานะ / หมายเหตุ..." class="weekly-note-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-sky-500 focus:outline-none" />
+                <input
+                  type="text"
+                  data-weekly-note="${noteKey}"
+                  value="${escapeHtml(noteVal)}"
+                  placeholder="สถานะ / หมายเหตุ..."
+                  class="weekly-note-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs sm:text-sm text-slate-700 focus:border-sky-500 focus:outline-none"
+                />
               </td>
             </tr>
           `;
-        }).join('');
+        })
+        .join('');
 
       document.querySelectorAll('.weekly-note-input').forEach((inp) => {
         inp.addEventListener('change', (e) => {
@@ -1023,7 +1120,8 @@
         });
       });
 
-      document.getElementById('weeklyTableFoot').innerHTML = `
+      const tfoot = document.getElementById('weeklyTableFoot');
+      tfoot.innerHTML = `
         <tr class="bg-slate-100 font-bold text-slate-900">
           <td class="border-t border-r border-slate-300 px-4 py-3 text-left">ยอดรวมทั้งหมด</td>
           ${perWeekTotal.map((val) => `<td class="border-t border-r border-slate-300 px-3 py-3 text-center">${val}</td>`).join('')}
@@ -1035,33 +1133,45 @@
 
     function renderYearlyOverview() {
       const { perSalesMonths, perMonthTotal, perSalesTotal, grandTotal } = computeYearlyTotals(2570);
+
       document.getElementById('yearlyTopCases').textContent = computeTopCasesText(perSalesTotal);
       document.getElementById('yearlyTotalCases').textContent = `${grandTotal.toLocaleString('th-TH')} เคส`;
 
-      document.getElementById('yearlyTableHead').innerHTML = `
+      const thead = document.getElementById('yearlyTableHead');
+      thead.innerHTML = `
         <tr class="bg-emerald-800 text-white">
           <th class="sticky-header-col bg-emerald-800 border-b border-r border-emerald-700 px-3 py-3 text-left font-semibold min-w-[140px]">ชื่อเซลล์</th>
-          ${THAI_MONTHS.map((m) => `<th class="border-b border-r border-emerald-700 px-2.5 py-2.5 text-center font-medium whitespace-nowrap cursor-pointer hover:bg-emerald-700" data-jump-month="${m.month}">${m.short}</th>`).join('')}
+          ${THAI_MONTHS.map(
+            (m) => `<th class="border-b border-r border-emerald-700 px-2.5 py-2.5 text-center font-medium whitespace-nowrap cursor-pointer hover:bg-emerald-700" data-jump-month="${m.month}">${m.short}</th>`
+          ).join('')}
           <th class="border-b border-emerald-700 px-3 py-3 text-center font-semibold bg-emerald-900 whitespace-nowrap">รวมทั้งปี</th>
         </tr>
       `;
 
-      document.getElementById('yearlyTableBody').innerHTML = state.sales
+      const tbody = document.getElementById('yearlyTableBody');
+      tbody.innerHTML = state.sales
         .map((name, i) => {
           const color = SALES_COLORS[i % SALES_COLORS.length];
-          const cells = perSalesMonths[i].map((val) => `<td class="border-b border-r border-slate-200 px-2.5 py-2 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`).join('');
+          const cells = perSalesMonths[i]
+            .map((val) => `<td class="border-b border-r border-slate-200 px-2.5 py-2 text-center ${val > 0 ? 'font-medium text-slate-800' : 'text-slate-400'}">${val}</td>`)
+            .join('');
           return `
             <tr style="background-color: ${color.bg}55;">
               <td class="sticky-col border-b border-r border-slate-200 px-3 py-2 font-semibold text-slate-800 whitespace-nowrap" style="background-color: ${color.bg};">
-                <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full" style="background-color: ${color.dot};"></span>${escapeHtml(name)}</span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full" style="background-color: ${color.dot};"></span>
+                  ${escapeHtml(name)}
+                </span>
               </td>
               ${cells}
               <td class="border-b border-slate-200 px-3 py-2 text-center font-bold text-emerald-950 bg-emerald-50">${perSalesTotal[i]}</td>
             </tr>
           `;
-        }).join('');
+        })
+        .join('');
 
-      document.getElementById('yearlyTableFoot').innerHTML = `
+      const tfoot = document.getElementById('yearlyTableFoot');
+      tfoot.innerHTML = `
         <tr class="bg-slate-100 font-bold text-slate-900">
           <td class="sticky-col bg-slate-100 border-t border-r border-slate-300 px-3 py-2.5 text-left">ยอดรวมรายเดือน</td>
           ${perMonthTotal.map((val) => `<td class="border-t border-r border-slate-300 px-2.5 py-2.5 text-center">${val}</td>`).join('')}
@@ -1089,8 +1199,11 @@
       renderWeeklySummary();
       renderYearlyOverview();
       updateLastSavedLabel();
-    };
+    }
 
+    // =========================================================================
+    // 6. Holiday Modal & Export/Import Handlers
+    // =========================================================================
     function openHolidayModal() {
       document.getElementById('holidayModalSubtitle').textContent = `รายการวันหยุดของปี พ.ศ. ${currentYear}`;
       renderHolidayList();
@@ -1112,20 +1225,25 @@
         container.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการวันหยุดในปีนี้</p>`;
         return;
       }
-      container.innerHTML = list.map((h, idx) => `
-        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-            <input type="checkbox" data-holiday-idx="${idx}" ${h.enabled !== false ? 'checked' : ''} class="holiday-toggle rounded border-slate-300 text-indigo-600" />
-            <span class="font-mono text-xs text-slate-600">${escapeHtml(h.date)}</span>
-            <span class="font-medium text-slate-800">${escapeHtml(h.label)}</span>
-          </label>
-          <button type="button" data-holiday-del="${idx}" class="holiday-del rounded-lg px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">ลบ</button>
-        </div>
-      `).join('');
+      container.innerHTML = list
+        .map(
+          (h, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+              <input type="checkbox" data-holiday-idx="${idx}" ${h.enabled !== false ? 'checked' : ''} class="holiday-toggle rounded border-slate-300 text-indigo-600" />
+              <span class="font-mono text-xs text-slate-600">${escapeHtml(h.date)}</span>
+              <span class="font-medium text-slate-800">${escapeHtml(h.label)}</span>
+            </label>
+            <button type="button" data-holiday-del="${idx}" class="holiday-del rounded-lg px-2 py-1 text-xs text-rose-600 hover:bg-rose-50">ลบ</button>
+          </div>
+        `
+        )
+        .join('');
 
       document.querySelectorAll('.holiday-toggle').forEach((cb) => {
         cb.addEventListener('change', (e) => {
-          state.holidays[currentYear][Number(e.target.dataset.holidayIdx)].enabled = e.target.checked;
+          const idx = Number(e.target.dataset.holidayIdx);
+          state.holidays[currentYear][idx].enabled = e.target.checked;
           persistState();
           renderAll();
         });
@@ -1133,7 +1251,8 @@
 
       document.querySelectorAll('.holiday-del').forEach((btn) => {
         btn.addEventListener('click', (e) => {
-          state.holidays[currentYear].splice(Number(e.target.dataset.holidayDel), 1);
+          const idx = Number(e.target.dataset.holidayDel);
+          state.holidays[currentYear].splice(idx, 1);
           persistState();
           renderHolidayList();
           renderAll();
@@ -1143,8 +1262,11 @@
 
     function buildYearlyCsv(beYear) {
       const { perSalesMonths, perMonthTotal, perSalesTotal, grandTotal } = computeYearlyTotals(beYear);
-      const rows = [['ชื่อเซลล์', ...THAI_MONTHS.map((m) => `${m.short} ${beYear}`), 'รวมทั้งปี']];
-      state.sales.forEach((name, i) => rows.push([name, ...perSalesMonths[i], perSalesTotal[i]]));
+      const rows = [];
+      rows.push(['ชื่อเซลล์', ...THAI_MONTHS.map((m) => `${m.short} ${beYear}`), 'รวมทั้งปี']);
+      state.sales.forEach((name, i) => {
+        rows.push([name, ...perSalesMonths[i], perSalesTotal[i]]);
+      });
       rows.push(['ยอดรวมรายเดือน', ...perMonthTotal, grandTotal]);
       return rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
     }
@@ -1161,7 +1283,11 @@
       URL.revokeObjectURL(url);
     }
 
+    // =========================================================================
+    // 7. Event Listeners Initialization
+    // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      // Year & holiday toggle
       document.getElementById('yearSelect').addEventListener('change', (e) => {
         currentYear = Number(e.target.value);
         const days = getWorkingDays(currentYear, currentMonth, state.holidays, state.excludeHolidays);
@@ -1175,6 +1301,7 @@
         renderAll();
       });
 
+      // Holiday modal
       document.getElementById('openHolidayModalBtn').addEventListener('click', openHolidayModal);
       document.getElementById('closeHolidayModalBtn').addEventListener('click', closeHolidayModal);
       document.getElementById('doneHolidayModalBtn').addEventListener('click', closeHolidayModal);
@@ -1182,7 +1309,10 @@
       document.getElementById('addCustomHolidayBtn').addEventListener('click', () => {
         const dateVal = document.getElementById('customHolidayDate').value;
         const labelVal = document.getElementById('customHolidayLabel').value.trim() || 'วันหยุดกำหนดเอง';
-        if (!dateVal) { showToast('กรุณาเลือกวันที่หยุด', 'error'); return; }
+        if (!dateVal) {
+          showToast('กรุณาเลือกวันที่หยุด', 'error');
+          return;
+        }
         if (!state.holidays[currentYear]) state.holidays[currentYear] = [];
         state.holidays[currentYear].push({ date: dateVal, label: labelVal, enabled: true });
         state.holidays[currentYear].sort((a, b) => a.date.localeCompare(b.date));
@@ -1201,18 +1331,29 @@
         showToast(`คืนค่าวันหยุดเริ่มต้นของปี พ.ศ. ${currentYear} แล้ว`, 'info');
       });
 
-      document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+      // Print / PDF
+      document.getElementById('printPdfBtn').addEventListener('click', () => {
+        window.print();
+      });
 
+      // Export CSV (12 months of 2570)
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        downloadFile('\uFEFF' + buildYearlyCsv(2570), 'พรีวงเงิน_พศ_2570_สรุป12เดือน.csv', 'text/csv;charset=utf-8;');
+        const csv = '\uFEFF' + buildYearlyCsv(2570);
+        downloadFile(csv, 'พรีวงเงิน_พศ_2570_สรุป12เดือน.csv', 'text/csv;charset=utf-8;');
         showToast('ดาวน์โหลดไฟล์ CSV สรุป 12 เดือน พ.ศ. 2570 แล้ว');
       });
 
+      // Export JSON
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        downloadFile(JSON.stringify(state, null, 2), 'พรีวงเงิน_2569_2570_backup.json', 'application/json');
+        downloadFile(
+          JSON.stringify(state, null, 2),
+          'พรีวงเงิน_2569_2570_backup.json',
+          'application/json'
+        );
         showToast('ดาวน์โหลดไฟล์สำรอง JSON เรียบร้อยแล้ว');
       });
 
+      // Import JSON
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1225,12 +1366,15 @@
             persistState();
             renderAll();
             showToast('นำเข้าข้อมูล JSON สำเร็จแล้ว');
-          } catch { showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error'); }
+          } catch (err) {
+            showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+          }
         };
         reader.readAsText(file);
         e.target.value = '';
       });
 
+      // Reset current month
       document.getElementById('resetAllBtn').addEventListener('click', () => {
         const mInfo = THAI_MONTHS[currentMonth - 1];
         openConfirm(
@@ -1247,8 +1391,12 @@
         );
       });
 
+      // Tab switching & daily controls
       document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => { activeTab = btn.dataset.tab; renderAll(); });
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          renderAll();
+        });
       });
 
       document.getElementById('daySelect').addEventListener('change', (e) => {
@@ -1259,13 +1407,19 @@
       document.getElementById('prevDayBtn').addEventListener('click', () => {
         const days = getWorkingDays(currentYear, currentMonth, state.holidays, state.excludeHolidays);
         const idx = days.findIndex((d) => d.day === selectedDay);
-        if (idx > 0) { selectedDay = days[idx - 1].day; renderDailyTable(); }
+        if (idx > 0) {
+          selectedDay = days[idx - 1].day;
+          renderDailyTable();
+        }
       });
 
       document.getElementById('nextDayBtn').addEventListener('click', () => {
         const days = getWorkingDays(currentYear, currentMonth, state.holidays, state.excludeHolidays);
         const idx = days.findIndex((d) => d.day === selectedDay);
-        if (idx < days.length - 1) { selectedDay = days[idx + 1].day; renderDailyTable(); }
+        if (idx < days.length - 1) {
+          selectedDay = days[idx + 1].day;
+          renderDailyTable();
+        }
       });
 
       document.getElementById('saveDayBtn').addEventListener('click', () => {
@@ -1282,7 +1436,9 @@
           'ต้องการล้างจำนวนเคส รายชื่อลูกค้า และหมายเหตุของวันนี้ทั้งหมดหรือไม่?',
           () => {
             const { records } = ensurePeriodRecords(currentYear, currentMonth);
-            for (let i = 0; i < 10; i++) records[selectedDay][i] = { count: 0, customers: '', note: '' };
+            for (let i = 0; i < 10; i++) {
+              records[selectedDay][i] = { count: 0, customers: '', note: '' };
+            }
             persistState();
             renderAll();
             showToast('ล้างข้อมูลวันนี้เรียบร้อยแล้ว', 'info');
@@ -1292,16 +1448,18 @@
 
       document.getElementById('openSalesModalBtn').addEventListener('click', () => {
         const list = document.getElementById('salesInputsList');
-        list.innerHTML = state.sales.map((name, i) => {
-          const color = SALES_COLORS[i % SALES_COLORS.length];
-          return `
-            <div class="flex items-center gap-3">
-              <span class="h-3.5 w-3.5 rounded-full shrink-0" style="background-color: ${color.dot};"></span>
-              <span class="w-14 text-xs font-medium text-slate-500">คนที่ ${i + 1}</span>
-              <input type="text" data-sales-edit="${i}" value="${escapeHtml(name)}" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none" />
-            </div>
-          `;
-        }).join('');
+        list.innerHTML = state.sales
+          .map((name, i) => {
+            const color = SALES_COLORS[i % SALES_COLORS.length];
+            return `
+              <div class="flex items-center gap-3">
+                <span class="h-3.5 w-3.5 rounded-full shrink-0" style="background-color: ${color.dot};"></span>
+                <span class="w-14 text-xs font-medium text-slate-500">คนที่ ${i + 1}</span>
+                <input type="text" data-sales-edit="${i}" value="${escapeHtml(name)}" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none" />
+              </div>
+            `;
+          })
+          .join('');
         const modal = document.getElementById('salesModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -1309,21 +1467,26 @@
 
       document.getElementById('closeSalesModalBtn').addEventListener('click', () => {
         const modal = document.getElementById('salesModal');
-        modal.classList.add('hidden'); modal.classList.remove('flex');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       });
       document.getElementById('cancelSalesModalBtn').addEventListener('click', () => {
         const modal = document.getElementById('salesModal');
-        modal.classList.add('hidden'); modal.classList.remove('flex');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       });
       document.getElementById('resetSalesNamesBtn').addEventListener('click', () => {
-        document.querySelectorAll('[data-sales-edit]').forEach((input, i) => { input.value = DEFAULT_SALES[i]; });
+        document.querySelectorAll('[data-sales-edit]').forEach((input, i) => {
+          input.value = DEFAULT_SALES[i];
+        });
       });
       document.getElementById('saveSalesNamesBtn').addEventListener('click', () => {
         const inputs = Array.from(document.querySelectorAll('[data-sales-edit]'));
         state.sales = inputs.map((inp, i) => inp.value.trim() || DEFAULT_SALES[i]);
         persistState();
         const modal = document.getElementById('salesModal');
-        modal.classList.add('hidden'); modal.classList.remove('flex');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
         renderAll();
         showToast('อัปเดตรายชื่อเซลล์ทั้ง 10 คนเรียบร้อยแล้ว');
       });
@@ -1332,8 +1495,11 @@
       initSyncControls();
     });
 
+    // =========================================================================
+    // 8. Google Apps Script Real-Time Sync + View-Only Mode
+    // =========================================================================
     const SYNC_STORAGE_KEY = 'pre_approval_apps_script_cfg_v1';
-    const DEFAULT_APPS_SCRIPT_URL = const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkPofJJCPs65By0qfmfYAS4KoUDao_CiyXP7VGAMQihOKsqTN9hGHd3QcZn0fy2z84CQ/exec';
+    const DEFAULT_APPS_SCRIPT_URL = '';
     let autoSyncTimer = null;
     let isSyncing = false;
 
@@ -1352,30 +1518,47 @@
     }
 
     let syncCfg = loadSyncConfig();
-    function saveSyncConfig() { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncCfg)); }
+
+    function saveSyncConfig() {
+      localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncCfg));
+    }
 
     function isViewOnlyMode() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('view') === '1' || params.get('mode') === 'readonly') return true;
+      if (params.get('view') === '1' || params.get('mode') === 'readonly') {
+        return true;
+      }
       return Boolean(syncCfg.viewOnly);
     }
 
     function applyViewOnlyUI() {
       const viewOnly = isViewOnlyMode();
       const viewBtn = document.getElementById('toggleViewOnlyBtn');
-      const lockTargets = ['#saveDayBtn', '#clearDayBtn', '#resetAllBtn', '#openSalesModalBtn', '#openHolidayModalBtn', '#importJsonInput', '#toggleSyncConfigBtn'];
+      const lockTargets = [
+        '#saveDayBtn',
+        '#clearDayBtn',
+        '#resetAllBtn',
+        '#openSalesModalBtn',
+        '#openHolidayModalBtn',
+        '#importJsonInput',
+        '#toggleSyncConfigBtn',
+      ];
       lockTargets.forEach((sel) => {
         const el = document.querySelector(sel);
         if (!el) return;
         const label = el.closest('label') || el;
         label.classList.toggle('hidden', viewOnly);
       });
+
       document.querySelectorAll('.daily-input, .weekly-note-input').forEach((inp) => {
         inp.disabled = viewOnly;
         inp.classList.toggle('bg-slate-100', viewOnly);
         inp.classList.toggle('cursor-not-allowed', viewOnly);
       });
-      if (viewBtn) viewBtn.textContent = viewOnly ? '🔒 โหมดดูอย่างเดียว (เปิดอยู่)' : '👁️ โหมดดูอย่างเดียว (View-only)';
+
+      if (viewBtn) {
+        viewBtn.textContent = viewOnly ? '🔒 โหมดดูอย่างเดียว (เปิดอยู่)' : '👁️ โหมดดูอย่างเดียว (View-only)';
+      }
     }
 
     function setSyncStatus(stateKind, text, updatedIso = null) {
@@ -1383,50 +1566,76 @@
       const statusEl = document.getElementById('syncStatusText');
       const updatedEl = document.getElementById('syncUpdatedText');
       if (!dot || !statusEl) return;
+
       dot.className = 'h-2.5 w-2.5 rounded-full ' + ({
-        ok: 'bg-emerald-500', syncing: 'bg-amber-500 animate-pulse', error: 'bg-rose-500', idle: 'bg-slate-400',
+        ok: 'bg-emerald-500',
+        syncing: 'bg-amber-500 animate-pulse',
+        error: 'bg-rose-500',
+        idle: 'bg-slate-400',
       }[stateKind] || 'bg-slate-400');
+
       statusEl.textContent = text;
       if (updatedEl) {
         if (updatedIso) {
           const dt = new Date(updatedIso);
           updatedEl.textContent = `อัปเดต ${dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-        } else { updatedEl.textContent = ''; }
+        } else {
+          updatedEl.textContent = '';
+        }
       }
     }
 
     function applyRemoteEntriesToState(entries) {
       if (!Array.isArray(entries)) return;
+      // Clear previously synced counts in recordsByPeriod before re-aggregating from raw_entries
       const freshPeriods = {};
       entries.forEach((row) => {
         const dateStr = String(row.date || '').trim();
         const salesName = String(row.sales || '').trim();
         const count = Math.max(0, Math.floor(Number(row.count) || 0));
         const note = String(row.note || '').trim();
+
         const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!match) return;
-        const beYear = Number(match[1]) + 543;
+        const ceYear = Number(match[1]);
         const month = Number(match[2]);
         const day = Number(match[3]);
+        const beYear = ceYear + 543;
         const key = periodKey(beYear, month);
+
         let salesIdx = state.sales.findIndex((s) => s.trim() === salesName);
-        if (salesIdx === -1) salesIdx = DEFAULT_SALES.findIndex((s) => s.trim() === salesName);
+        if (salesIdx === -1) {
+          salesIdx = DEFAULT_SALES.findIndex((s) => s.trim() === salesName);
+        }
         if (salesIdx === -1) return;
-        if (!freshPeriods[key]) freshPeriods[key] = {};
-        if (!freshPeriods[key][day]) freshPeriods[key][day] = {};
-        if (!freshPeriods[key][day][salesIdx]) freshPeriods[key][day][salesIdx] = { count: 0, customers: '', note: '' };
+
+        if (!freshPeriods[key]) {
+          freshPeriods[key] = {};
+        }
+        if (!freshPeriods[key][day]) {
+          freshPeriods[key][day] = {};
+        }
+        if (!freshPeriods[key][day][salesIdx]) {
+          freshPeriods[key][day][salesIdx] = { count: 0, customers: '', note: '' };
+        }
         freshPeriods[key][day][salesIdx].count += count;
         if (note) {
           const existingNote = freshPeriods[key][day][salesIdx].note;
           freshPeriods[key][day][salesIdx].note = existingNote ? `${existingNote}; ${note}` : note;
         }
       });
-      Object.keys(freshPeriods).forEach((key) => { state.recordsByPeriod[key] = freshPeriods[key]; });
+
+      Object.keys(freshPeriods).forEach((key) => {
+        state.recordsByPeriod[key] = freshPeriods[key];
+      });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     async function fetchFromAppsScript(silent = false) {
-      if (!syncCfg.url) { setSyncStatus('idle', 'ยังไม่ได้ตั้งค่า Web App URL (ใช้ข้อมูลในเครื่อง)'); return; }
+      if (!syncCfg.url) {
+        setSyncStatus('idle', 'ยังไม่ได้ตั้งค่า Web App URL (ใช้ข้อมูลในเครื่อง)');
+        return;
+      }
       if (isSyncing) return;
       isSyncing = true;
       setSyncStatus('syncing', 'กำลังดึงยอดสดจาก Google Sheets...');
@@ -1434,7 +1643,9 @@
         const sep = syncCfg.url.includes('?') ? '&' : '?';
         const res = await fetch(`${syncCfg.url}${sep}mode=entries&_t=${Date.now()}`, { method: 'GET' });
         const data = await res.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || 'ดึงข้อมูลไม่สำเร็จ');
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'ดึงข้อมูลไม่สำเร็จ');
+        }
         applyRemoteEntriesToState(data.entries || []);
         renderAll();
         setSyncStatus('ok', 'เชื่อมต่อเรียลไทม์แล้ว', data.updatedAt || new Date().toISOString());
@@ -1442,7 +1653,9 @@
       } catch (err) {
         setSyncStatus('error', `ซิงก์ไม่สำเร็จ: ${err.message}`);
         if (!silent) showToast(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, 'error');
-      } finally { isSyncing = false; }
+      } finally {
+        isSyncing = false;
+      }
     }
 
     async function pushCurrentDayToAppsScript() {
@@ -1451,9 +1664,11 @@
         showToast('กรุณาตั้งรหัส PIN ของทีมในปุ่ม "ตั้งค่า URL & PIN" ก่อนส่งไป Google Sheets', 'error');
         return { error: 'Missing PIN' };
       }
+
       const { days, records } = ensurePeriodRecords(currentYear, currentMonth);
       const dayMeta = days.find((d) => d.day === selectedDay);
       if (!dayMeta) return { skipped: true };
+
       const dayData = records[selectedDay] || {};
       const items = [];
       for (let i = 0; i < 10; i++) {
@@ -1464,13 +1679,15 @@
             pin: syncCfg.pin,
             date: dayMeta.iso,
             sales: state.sales[i],
-            count,
-            customer: (item.customers || '').replace(/\r?\n+/g, ', ').trim(),
-            note: (item.note || '').replace(/\r?\n+/g, '; ').trim(),
+            count: count,
+            customer: item.customers || '',
+            note: item.note || '',
           });
         }
       }
+
       if (!items.length) return { skipped: true };
+
       setSyncStatus('syncing', 'กำลังบันทึกลง Google Sheets...');
       for (const payload of items) {
         const res = await fetch(syncCfg.url, {
@@ -1479,16 +1696,23 @@
           body: JSON.stringify(payload),
         });
         const result = await res.json();
-        if (!result || !result.ok) throw new Error((result && result.error) || 'บันทึกไม่สำเร็จ');
+        if (!result || !result.ok) {
+          throw new Error((result && result.error) || 'บันทึกไม่สำเร็จ');
+        }
       }
       await fetchFromAppsScript(true);
       return { ok: true };
     }
 
     function configureAutoSync() {
-      if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; }
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+      }
       if (syncCfg.autoSync && syncCfg.url) {
-        autoSyncTimer = setInterval(() => fetchFromAppsScript(true), 20000);
+        autoSyncTimer = setInterval(() => {
+          fetchFromAppsScript(true);
+        }, 20000);
       }
     }
 
@@ -1497,50 +1721,76 @@
       const pinInput = document.getElementById('appsScriptPinInput');
       const autoCb = document.getElementById('autoSyncToggle');
       const panel = document.getElementById('syncConfigPanel');
+
       if (urlInput) urlInput.value = syncCfg.url || '';
       if (pinInput) pinInput.value = syncCfg.pin || '';
       if (autoCb) autoCb.checked = Boolean(syncCfg.autoSync);
 
       document.getElementById('toggleSyncConfigBtn')?.addEventListener('click', () => {
-        panel?.classList.toggle('hidden'); panel?.classList.toggle('grid');
+        panel?.classList.toggle('hidden');
+        panel?.classList.toggle('grid');
       });
+
       document.getElementById('saveSyncConfigBtn')?.addEventListener('click', () => {
         syncCfg.url = (urlInput?.value || '').trim();
         syncCfg.pin = (pinInput?.value || '').trim();
         saveSyncConfig();
-        panel?.classList.add('hidden'); panel?.classList.remove('grid');
+        panel?.classList.add('hidden');
+        panel?.classList.remove('grid');
         configureAutoSync();
         showToast('บันทึกการตั้งค่า Apps Script แล้ว');
         if (syncCfg.url) fetchFromAppsScript(true);
       });
-      document.getElementById('syncNowBtn')?.addEventListener('click', () => fetchFromAppsScript(false));
-      autoCb?.addEventListener('change', (e) => { syncCfg.autoSync = e.target.checked; saveSyncConfig(); configureAutoSync(); });
+
+      document.getElementById('syncNowBtn')?.addEventListener('click', () => {
+        fetchFromAppsScript(false);
+      });
+
+      autoCb?.addEventListener('change', (e) => {
+        syncCfg.autoSync = e.target.checked;
+        saveSyncConfig();
+        configureAutoSync();
+      });
+
       document.getElementById('toggleViewOnlyBtn')?.addEventListener('click', () => {
         syncCfg.viewOnly = !syncCfg.viewOnly;
         saveSyncConfig();
         applyViewOnlyUI();
         showToast(syncCfg.viewOnly ? 'เปิดโหมดดูอย่างเดียว (View-only) แล้ว' : 'ปิดโหมดดูอย่างเดียวแล้ว', 'info');
       });
+
+      // Hook saveDayBtn to also push to Google Sheets if configured
       const saveBtn = document.getElementById('saveDayBtn');
       if (saveBtn) {
         saveBtn.addEventListener('click', async () => {
           if (!syncCfg.url || isViewOnlyMode()) return;
-          try { await pushCurrentDayToAppsScript(); }
-          catch (err) {
+          try {
+            await pushCurrentDayToAppsScript();
+          } catch (err) {
             setSyncStatus('error', `บันทึกลงชีตไม่สำเร็จ: ${err.message}`);
             showToast(`บันทึกลงชีตไม่สำเร็จ: ${err.message}`, 'error');
           }
         });
       }
+
+      // Wrap renderAll so view-only lock always stays applied
       const origRenderAll = window.renderAll;
       if (typeof origRenderAll === 'function') {
-        window.renderAll = function () { origRenderAll(); applyViewOnlyUI(); };
+        window.renderAll = function () {
+          origRenderAll();
+          applyViewOnlyUI();
+        };
       }
+
       applyViewOnlyUI();
       configureAutoSync();
-      if (syncCfg.url) fetchFromAppsScript(true);
-      else setSyncStatus('idle', 'ยังไม่ได้ตั้งค่า Web App URL (ใช้ข้อมูลในเครื่อง)');
+      if (syncCfg.url) {
+        fetchFromAppsScript(true);
+      } else {
+        setSyncStatus('idle', 'ยังไม่ได้ตั้งค่า Web App URL (ใช้ข้อมูลในเครื่อง)');
+      }
     }
+
   </script>
 </body>
 </html>
