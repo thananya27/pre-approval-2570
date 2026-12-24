@@ -1544,116 +1544,63 @@
   </script>
 <script>
 (function () {
-  const EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkPofJJCPs65By0qfmfYAS4KoUDao_CiyXP7VGAMQihOKsqTN9hGHd3QcZn0fy2z84CQ/exec';
-
-  function autoGrow(el) {
-    if (!el) return;
-    el.style.height = 'auto';
-    const lines = String(el.value || el.textContent || '').split('\n').length;
-    const minPx = Math.max(44, lines * 24 + 14);
-    el.style.height = Math.max(el.scrollHeight || 0, minPx) + 'px';
+  function formatCustomerList(text) {
+    return String(text || '')
+      .split(/\s*,\s*|\n+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join('\n');
   }
 
-  function upgradeCustomerInputs() {
-    const isViewOnly = new URLSearchParams(location.search).get('view') === '1';
-    const rows = Array.from(document.querySelectorAll('tbody tr, table tr')).filter((tr) => tr.querySelector('td'));
-
-    rows.forEach((tr) => {
-      const tds = Array.from(tr.querySelectorAll('td'));
-      // คอลัมน์รายชื่อลูกค้าและหมายเหตุมักอยู่ท้าย ๆ ของแถว
-      const targetCells = tds.slice(-2);
-      targetCells.forEach((td, idx) => {
-        const input = td.querySelector('input, textarea');
-        if (!input) return;
-
-        let ta = input;
-        if (input.tagName === 'INPUT') {
-          ta = document.createElement('textarea');
-          ta.className = input.className;
-          ta.placeholder = input.placeholder || (idx === 0 ? 'ระบุรายชื่อลูกค้า...' : 'หมายเหตุ...');
-          ta.value = input.value || '';
-          input.replaceWith(ta);
-        }
-
-        ta.rows = Math.max(2, (ta.value || '').split('\n').length);
-        ta.style.resize = 'vertical';
-        ta.style.overflowY = 'hidden';
-        ta.style.whiteSpace = 'pre-wrap';
-        ta.style.lineHeight = '1.45';
-        ta.style.minHeight = '48px';
-        ta.style.width = '100%';
-        ta.setAttribute('data-col-role', idx === 0 ? 'customer' : 'note');
-
-        if (isViewOnly) {
-          ta.readOnly = true;
-          ta.disabled = false;
-        }
-
-        ta.addEventListener('input', () => autoGrow(ta));
-        autoGrow(ta);
-      });
-    });
+  function autoGrowBox(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const lines = String(el.value ?? el.textContent ?? '').split('\n').length;
+    el.style.height = Math.max(54, lines * 26 + 18) + 'px';
   }
 
   function pickCustomer(row) {
     if (!row || typeof row !== 'object') return '';
-    return String(
+    return formatCustomerList(
       row.customer ?? row.customers ?? row.client ?? row.customerName ?? row.customer_name ?? ''
-    ).trim();
+    );
   }
 
-  function pickDateKey(row) {
-    const raw = String(row.date ?? row.workDate ?? row.day ?? '').trim();
-    const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-    const th = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (th) {
-      let y = Number(th[3]);
-      if (y > 2400) y -= 543;
-      return `${y}-${String(th[2]).padStart(2, '0')}-${String(th[1]).padStart(2, '0')}`;
-    }
-    return '';
-  }
+  function injectCustomers(entries) {
+    if (!Array.isArray(entries) || !entries.length) return;
 
-  function applyEntriesToTable(entries) {
-    if (!Array.isArray(entries)) return;
-    upgradeCustomerInputs();
-
-    const dateInput = document.querySelector('input[type="date"]');
-    const activeDate = dateInput && dateInput.value ? dateInput.value : '';
-    const rows = Array.from(document.querySelectorAll('tbody tr, table tr')).filter((tr) => tr.querySelector('td'));
-
-    const grouped = {};
+    const bySales = {};
     entries.forEach((r) => {
-      const d = pickDateKey(r);
       const sales = String(r.sales ?? r.seller ?? r.staff ?? r.name ?? '').trim();
       const cust = pickCustomer(r);
-      const note = String(r.note ?? '').trim();
-      if (!sales) return;
-      if (activeDate && d && d !== activeDate) return;
-      if (!grouped[sales]) grouped[sales] = { customers: [], notes: [] };
-      if (cust) grouped[sales].customers.push(cust);
-      if (note) grouped[sales].notes.push(note);
+      if (!sales || !cust) return;
+      if (!bySales[sales]) bySales[sales] = [];
+      bySales[sales].push(cust);
     });
 
+    const rows = Array.from(document.querySelectorAll('tbody tr, table tr')).filter((tr) => tr.querySelector('td'));
     rows.forEach((tr) => {
-      const rowText = (tr.textContent || '').trim();
-      const matchedName = Object.keys(grouped).find((name) => rowText.includes(name));
-      if (!matchedName) return;
+      const rowText = (tr.textContent || '').replace(/\s+/g, ' ').trim();
+      const matchedSales = Object.keys(bySales).find((name) => rowText.includes(name));
+      if (!matchedSales) return;
 
-      const custBox = tr.querySelector('textarea[data-col-role="customer"]');
-      const noteBox = tr.querySelector('textarea[data-col-role="note"]');
-      const custText = grouped[matchedName].customers.join('\n');
-      const noteText = grouped[matchedName].notes.join('\n');
+      const fullText = bySales[matchedSales].join('\n');
+      const tds = Array.from(tr.querySelectorAll('td'));
+      const customerTd = tds[3] || tds[tds.length - 2];
+      if (!customerTd) return;
 
-      if (custBox && custText) {
-        custBox.value = custText;
-        autoGrow(custBox);
+      const ta = customerTd.querySelector('textarea');
+      if (ta) {
+        ta.readOnly = true;
+        ta.style.whiteSpace = 'pre-line';
+        ta.style.overflowY = 'hidden';
+        ta.value = fullText;
+        autoGrowBox(ta);
+        return;
       }
-      if (noteBox && noteText) {
-        noteBox.value = noteText;
-        autoGrow(noteBox);
-      }
+
+      customerTd.textContent = fullText;
+      customerTd.style.whiteSpace = 'pre-line';
     });
   }
 
@@ -1661,27 +1608,28 @@
   window.fetch = async function (...args) {
     const res = await origFetch(...args);
     const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
-    if (url.includes('mode=entries') || url.includes('/exec')) {
+    if (url.includes('/exec') || url.includes('mode=entries')) {
       try {
         const data = await res.clone().json();
         const entries = Array.isArray(data) ? data : data.entries;
         if (Array.isArray(entries)) {
-          window.__LAST_ENTRIES__ = entries;
-          setTimeout(() => applyEntriesToTable(entries), 150);
+          window.__LATEST_SHEET_ENTRIES__ = entries;
+          setTimeout(() => injectCustomers(entries), 150);
+          setTimeout(() => injectCustomers(entries), 600);
         }
       } catch (_) {}
     }
     return res;
   };
 
-  const obs = new MutationObserver(() => {
-    upgradeCustomerInputs();
-    if (window.__LAST_ENTRIES__) applyEntriesToTable(window.__LAST_ENTRIES__);
+  const observer = new MutationObserver(() => {
+    if (window.__LATEST_SHEET_ENTRIES__) {
+      injectCustomers(window.__LATEST_SHEET_ENTRIES__);
+    }
   });
 
   window.addEventListener('DOMContentLoaded', () => {
-    upgradeCustomerInputs();
-    obs.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>
