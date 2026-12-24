@@ -1547,6 +1547,17 @@
   const EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkPofJJCPs65By0qfmfYAS4KoUDao_CiyXP7VGAMQihOKsqTN9hGHd3QcZn0fy2z84CQ/exec';
   const DRAFT_PREFIX = 'cust_draft_v1:';
 
+  function isViewMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('view') === '1' || params.get('readonly') === '1') return true;
+    const text = (document.body && document.body.innerText) || '';
+    if (/โหมดดูอย่างเดียว\s*\(\s*เปิดอยู่\s*\)/.test(text)) return true;
+    const lockBtn = Array.from(document.querySelectorAll('button, [role="button"], span, a'))
+      .find((el) => /โหมดดูอย่างเดียว/.test(el.textContent || ''));
+    if (lockBtn && /เปิดอยู่/.test(lockBtn.textContent || '')) return true;
+    return false;
+  }
+
   function normalizeCustomers(raw) {
     return String(raw || '')
       .split(/\s*,\s*|\n+/)
@@ -1592,7 +1603,7 @@
   }
 
   function getSelectedIsoDate() {
-    const text = document.body.innerText || '';
+    const text = (document.body && document.body.innerText) || '';
     const m = text.match(/วันที่\s*:\s*([^\n]+)/);
     if (!m) return '';
     return toIsoDate(m[1]);
@@ -1622,44 +1633,83 @@
     } catch (_) {}
   }
 
-  function bindEditable(ta, dateIso, salesName, sheetText) {
+  function enforceLockState(ta, locked) {
+    if (!ta) return;
+    ta.readOnly = locked;
+    ta.disabled = locked;
+    ta.setAttribute('aria-readonly', locked ? 'true' : 'false');
+    ta.style.pointerEvents = locked ? 'none' : 'auto';
+    ta.style.userSelect = locked ? 'none' : 'auto';
+    ta.style.backgroundColor = locked ? '#f8fafc' : '';
+  }
+
+  function bindEditable(ta) {
     if (!ta || ta.dataset.custBound === '1') return;
     ta.dataset.custBound = '1';
 
-    ta.addEventListener('input', () => {
-      ta.dataset.dirty = '1';
-      ta.dataset.draftDate = dateIso;
-      ta.dataset.draftSales = salesName;
-      writeDraft(dateIso, salesName, ta.value);
-      fitTextarea(ta);
+    const blockIfLocked = (e) => {
+      if (isViewMode()) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement === ta) ta.blur();
+        enforceLockState(ta, true);
+        return true;
+      }
+      return false;
+    };
+
+    ta.addEventListener('focus', () => {
+      if (blockIfLocked({ preventDefault() {}, stopPropagation() {} })) return;
+    }, true);
+
+    ['beforeinput', 'paste', 'drop'].forEach((evName) => {
+      ta.addEventListener(evName, blockIfLocked, true);
     });
 
     ta.addEventListener('keydown', (e) => {
+      if (blockIfLocked(e)) return;
       if (e.key === 'Escape') {
+        const dateIso = ta.dataset.draftDate || getSelectedIsoDate();
+        const salesName = ta.dataset.draftSales || '';
+        const sheetText = ta.dataset.sheetText || '-';
         ta.dataset.dirty = '0';
-        clearDraft(dateIso, salesName);
-        ta.value = sheetText || '-';
+        if (dateIso && salesName) clearDraft(dateIso, salesName);
+        ta.value = sheetText;
         fitTextarea(ta);
       }
+    }, true);
+
+    ta.addEventListener('input', () => {
+      if (blockIfLocked({ preventDefault() {}, stopPropagation() {} })) {
+        ta.value = ta.dataset.sheetText || '-';
+        fitTextarea(ta);
+        return;
+      }
+      const dateIso = ta.dataset.draftDate || getSelectedIsoDate();
+      const salesName = ta.dataset.draftSales || '';
+      ta.dataset.dirty = '1';
+      if (dateIso && salesName) writeDraft(dateIso, salesName, ta.value);
+      fitTextarea(ta);
     });
   }
 
   function applyCustomers(entries) {
-    if (!Array.isArray(entries)) return;
+    const locked = isViewMode();
     const selectedDate = getSelectedIsoDate();
-    if (!selectedDate) return;
 
     const grouped = {};
-    entries.forEach((item) => {
-      const entryDate = toIsoDate(item.date);
-      if (!entryDate || entryDate !== selectedDate) return;
+    if (Array.isArray(entries) && selectedDate) {
+      entries.forEach((item) => {
+        const entryDate = toIsoDate(item.date);
+        if (!entryDate || entryDate !== selectedDate) return;
 
-      const sales = String(item.sales || '').trim();
-      const cust = normalizeCustomers(item.customer);
-      if (!sales || !cust) return;
-      if (!grouped[sales]) grouped[sales] = [];
-      grouped[sales].push(cust);
-    });
+        const sales = String(item.sales || '').trim();
+        const cust = normalizeCustomers(item.customer);
+        if (!sales || !cust) return;
+        if (!grouped[sales]) grouped[sales] = [];
+        grouped[sales].push(cust);
+      });
+    }
 
     document.querySelectorAll('tbody tr, table tr').forEach((tr) => {
       const tds = Array.from(tr.querySelectorAll('td'));
@@ -1673,16 +1723,31 @@
       const rowSalesKey = salesName || rowText.slice(0, 40).trim();
 
       if (ta) {
-        ta.readOnly = false;
-        ta.disabled = false;
-        ta.style.pointerEvents = 'auto';
+        bindEditable(ta);
+        ta.dataset.sheetText = sheetText;
+        ta.dataset.draftDate = selectedDate;
+        ta.dataset.draftSales = rowSalesKey;
         ta.style.whiteSpace = 'pre-line';
         ta.style.overflowY = 'hidden';
 
-        bindEditable(ta, selectedDate, rowSalesKey, sheetText);
+        enforceLockState(ta, locked);
 
-        // หากกำลังพิมพ์อยู่ หรือเปลี่ยนวันแล้วมี draft ของวันนั้น ให้เคารพค่าที่ผู้ใช้กำลังแก้
+        if (locked) {
+          ta.dataset.dirty = '0';
+          if (document.activeElement === ta) ta.blur();
+          if (Array.isArray(entries) && selectedDate && ta.value !== sheetText) {
+            ta.value = sheetText;
+          }
+          fitTextarea(ta);
+          return;
+        }
+
         if (document.activeElement === ta) {
+          fitTextarea(ta);
+          return;
+        }
+
+        if (!Array.isArray(entries) || !selectedDate) {
           fitTextarea(ta);
           return;
         }
@@ -1703,7 +1768,7 @@
         }
 
         fitTextarea(ta);
-      } else if (customerTd.innerText.trim() !== sheetText) {
+      } else if (Array.isArray(entries) && selectedDate && customerTd.innerText.trim() !== sheetText) {
         customerTd.innerText = sheetText;
         customerTd.style.whiteSpace = 'pre-line';
       }
@@ -1742,20 +1807,29 @@
 
   let timer = null;
   const mo = new MutationObserver(() => {
-    if (!window.__LATEST_SHEET_ENTRIES__) return;
-    // ข้ามการรีเฟรชทันทีถ้าผู้ใช้กำลังโฟกัสพิมพ์อยู่ในช่องรายชื่อลูกค้า
     const active = document.activeElement;
-    if (active && active.tagName === 'TEXTAREA' && active.dataset.custBound === '1') return;
+    if (!isViewMode() && active && active.tagName === 'TEXTAREA' && active.dataset.custBound === '1') return;
     clearTimeout(timer);
-    timer = setTimeout(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 180);
+    timer = setTimeout(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 120);
   });
 
-  window.addEventListener('DOMContentLoaded', () => {
-    mo.observe(document.body, { childList: true, subtree: true });
+  function start() {
+    if (document.body) {
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    applyCustomers(window.__LATEST_SHEET_ENTRIES__);
     syncNow();
+    setInterval(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 2000);
     setInterval(syncNow, 20000);
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 })();
 </script>
+
 </body>
 </html>
