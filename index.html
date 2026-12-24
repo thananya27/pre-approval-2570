@@ -1545,6 +1545,7 @@
 <script>
 (function () {
   const EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkPofJJCPs65By0qfmfYAS4KoUDao_CiyXP7VGAMQihOKsqTN9hGHd3QcZn0fy2z84CQ/exec';
+  const DRAFT_PREFIX = 'cust_draft_v1:';
 
   function normalizeCustomers(raw) {
     return String(raw || '')
@@ -1564,11 +1565,9 @@
   function toIsoDate(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
-    // รูปแบบ 2027-01-05 อยู่แล้ว
     let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
 
-    // รูปแบบไทย เช่น "5 มกราคม 2570" หรือ "4 ม.ค. 2570"
     const months = {
       'ม.ค.': '01', 'มกราคม': '01',
       'ก.พ.': '02', 'กุมภาพันธ์': '02',
@@ -1599,6 +1598,52 @@
     return toIsoDate(m[1]);
   }
 
+  function getDraftKey(dateIso, salesName) {
+    return `${DRAFT_PREFIX}${dateIso}:${salesName}`;
+  }
+
+  function readDraft(dateIso, salesName) {
+    try {
+      return sessionStorage.getItem(getDraftKey(dateIso, salesName));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeDraft(dateIso, salesName, value) {
+    try {
+      sessionStorage.setItem(getDraftKey(dateIso, salesName), value);
+    } catch (_) {}
+  }
+
+  function clearDraft(dateIso, salesName) {
+    try {
+      sessionStorage.removeItem(getDraftKey(dateIso, salesName));
+    } catch (_) {}
+  }
+
+  function bindEditable(ta, dateIso, salesName, sheetText) {
+    if (!ta || ta.dataset.custBound === '1') return;
+    ta.dataset.custBound = '1';
+
+    ta.addEventListener('input', () => {
+      ta.dataset.dirty = '1';
+      ta.dataset.draftDate = dateIso;
+      ta.dataset.draftSales = salesName;
+      writeDraft(dateIso, salesName, ta.value);
+      fitTextarea(ta);
+    });
+
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ta.dataset.dirty = '0';
+        clearDraft(dateIso, salesName);
+        ta.value = sheetText || '-';
+        fitTextarea(ta);
+      }
+    });
+  }
+
   function applyCustomers(entries) {
     if (!Array.isArray(entries)) return;
     const selectedDate = getSelectedIsoDate();
@@ -1624,20 +1669,42 @@
       const ta = customerTd.querySelector('textarea');
 
       const salesName = Object.keys(grouped).find((name) => rowText.includes(name));
-      const nextText = salesName ? grouped[salesName].join('\n') : '-';
+      const sheetText = salesName ? grouped[salesName].join('\n') : '-';
+      const rowSalesKey = salesName || rowText.slice(0, 40).trim();
 
       if (ta) {
-        if (ta.value !== nextText) {
-          ta.value = nextText;
-          ta.dispatchEvent(new Event('input', { bubbles: true }));
-          ta.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        ta.readOnly = true;
+        ta.readOnly = false;
+        ta.disabled = false;
+        ta.style.pointerEvents = 'auto';
         ta.style.whiteSpace = 'pre-line';
         ta.style.overflowY = 'hidden';
+
+        bindEditable(ta, selectedDate, rowSalesKey, sheetText);
+
+        // หากกำลังพิมพ์อยู่ หรือเปลี่ยนวันแล้วมี draft ของวันนั้น ให้เคารพค่าที่ผู้ใช้กำลังแก้
+        if (document.activeElement === ta) {
+          fitTextarea(ta);
+          return;
+        }
+
+        const draft = readDraft(selectedDate, rowSalesKey);
+        const isDirtySameDate = ta.dataset.dirty === '1' && ta.dataset.draftDate === selectedDate;
+
+        if (draft !== null && draft !== sheetText) {
+          ta.value = draft;
+          ta.dataset.dirty = '1';
+          ta.dataset.draftDate = selectedDate;
+        } else if (!isDirtySameDate) {
+          if (draft === sheetText) clearDraft(selectedDate, rowSalesKey);
+          ta.dataset.dirty = '0';
+          if (ta.value !== sheetText) {
+            ta.value = sheetText;
+          }
+        }
+
         fitTextarea(ta);
-      } else if (customerTd.innerText.trim() !== nextText) {
-        customerTd.innerText = nextText;
+      } else if (customerTd.innerText.trim() !== sheetText) {
+        customerTd.innerText = sheetText;
         customerTd.style.whiteSpace = 'pre-line';
       }
     });
@@ -1676,8 +1743,11 @@
   let timer = null;
   const mo = new MutationObserver(() => {
     if (!window.__LATEST_SHEET_ENTRIES__) return;
+    // ข้ามการรีเฟรชทันทีถ้าผู้ใช้กำลังโฟกัสพิมพ์อยู่ในช่องรายชื่อลูกค้า
+    const active = document.activeElement;
+    if (active && active.tagName === 'TEXTAREA' && active.dataset.custBound === '1') return;
     clearTimeout(timer);
-    timer = setTimeout(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 120);
+    timer = setTimeout(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 180);
   });
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -1687,6 +1757,5 @@
   });
 })();
 </script>
-
 </body>
 </html>
