@@ -1544,64 +1544,83 @@
   </script>
 <script>
 (function () {
-  function formatCustomerList(text) {
-    return String(text || '')
+  const EXEC_URL = 'https://script.google.com/macros/s/AKfycbzkPofJJCPs65By0qfmfYAS4KoUDao_CiyXP7VGAMQihOKsqTN9hGHd3QcZn0fy2z84CQ/exec';
+
+  function normalizeCustomers(raw) {
+    return String(raw || '')
       .split(/\s*,\s*|\n+/)
       .map((s) => s.trim())
-      .filter(Boolean)
+      .filter((s) => s && s !== '-')
       .join('\n');
   }
 
-  function autoGrowBox(el) {
-    if (!el) return;
-    el.style.height = 'auto';
-    const lines = String(el.value ?? el.textContent ?? '').split('\n').length;
-    el.style.height = Math.max(54, lines * 26 + 18) + 'px';
+  function fitTextarea(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    const lines = String(ta.value || '').split('\n').length;
+    ta.style.height = Math.max(56, lines * 26 + 18) + 'px';
   }
 
-  function pickCustomer(row) {
-    if (!row || typeof row !== 'object') return '';
-    return formatCustomerList(
-      row.customer ?? row.customers ?? row.client ?? row.customerName ?? row.customer_name ?? ''
-    );
+  function getSelectedIsoDate() {
+    const text = document.body.innerText || '';
+    const m = text.match(/วันที่\s*:\s*(\d{1,2})\s*ม\.ค\.\s*2570/);
+    if (!m) return '';
+    return '2027-01-' + String(m[1]).padStart(2, '0');
   }
 
-  function injectCustomers(entries) {
+  function applyCustomers(entries) {
     if (!Array.isArray(entries) || !entries.length) return;
+    const selectedDate = getSelectedIsoDate();
 
-    const bySales = {};
-    entries.forEach((r) => {
-      const sales = String(r.sales ?? r.seller ?? r.staff ?? r.name ?? '').trim();
-      const cust = pickCustomer(r);
+    const grouped = {};
+    entries.forEach((item) => {
+      const date = String(item.date || '').trim();
+      if (selectedDate && date && date !== selectedDate) return;
+      const sales = String(item.sales || '').trim();
+      const cust = normalizeCustomers(item.customer);
       if (!sales || !cust) return;
-      if (!bySales[sales]) bySales[sales] = [];
-      bySales[sales].push(cust);
+      if (!grouped[sales]) grouped[sales] = [];
+      grouped[sales].push(cust);
     });
 
-    const rows = Array.from(document.querySelectorAll('tbody tr, table tr')).filter((tr) => tr.querySelector('td'));
-    rows.forEach((tr) => {
-      const rowText = (tr.textContent || '').replace(/\s+/g, ' ').trim();
-      const matchedSales = Object.keys(bySales).find((name) => rowText.includes(name));
-      if (!matchedSales) return;
-
-      const fullText = bySales[matchedSales].join('\n');
+    document.querySelectorAll('tbody tr, table tr').forEach((tr) => {
       const tds = Array.from(tr.querySelectorAll('td'));
-      const customerTd = tds[3] || tds[tds.length - 2];
-      if (!customerTd) return;
+      if (tds.length < 4) return;
+      const rowText = (tr.innerText || '').replace(/\s+/g, ' ');
+      const salesName = Object.keys(grouped).find((name) => rowText.includes(name));
+      if (!salesName) return;
 
+      const text = grouped[salesName].join('\n');
+      const customerTd = tds[3];
       const ta = customerTd.querySelector('textarea');
+
       if (ta) {
+        if (ta.value !== text) {
+          ta.value = text;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+          ta.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         ta.readOnly = true;
         ta.style.whiteSpace = 'pre-line';
         ta.style.overflowY = 'hidden';
-        ta.value = fullText;
-        autoGrowBox(ta);
-        return;
+        fitTextarea(ta);
+      } else if (customerTd.innerText.trim() !== text) {
+        customerTd.innerText = text;
+        customerTd.style.whiteSpace = 'pre-line';
       }
-
-      customerTd.textContent = fullText;
-      customerTd.style.whiteSpace = 'pre-line';
     });
+  }
+
+  async function syncNow() {
+    try {
+      const res = await fetch(`${EXEC_URL}?mode=entries&_=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      const entries = Array.isArray(data) ? data : data.entries;
+      if (Array.isArray(entries)) {
+        window.__LATEST_SHEET_ENTRIES__ = entries;
+        applyCustomers(entries);
+      }
+    } catch (_) {}
   }
 
   const origFetch = window.fetch.bind(window);
@@ -1610,26 +1629,29 @@
     const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
     if (url.includes('/exec') || url.includes('mode=entries')) {
       try {
-        const data = await res.clone().json();
-        const entries = Array.isArray(data) ? data : data.entries;
+        const clone = await res.clone().json();
+        const entries = Array.isArray(clone) ? clone : clone.entries;
         if (Array.isArray(entries)) {
           window.__LATEST_SHEET_ENTRIES__ = entries;
-          setTimeout(() => injectCustomers(entries), 150);
-          setTimeout(() => injectCustomers(entries), 600);
+          setTimeout(() => applyCustomers(entries), 120);
+          setTimeout(() => applyCustomers(entries), 500);
         }
       } catch (_) {}
     }
     return res;
   };
 
-  const observer = new MutationObserver(() => {
-    if (window.__LATEST_SHEET_ENTRIES__) {
-      injectCustomers(window.__LATEST_SHEET_ENTRIES__);
-    }
+  let timer = null;
+  const mo = new MutationObserver(() => {
+    if (!window.__LATEST_SHEET_ENTRIES__) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => applyCustomers(window.__LATEST_SHEET_ENTRIES__), 120);
   });
 
   window.addEventListener('DOMContentLoaded', () => {
-    observer.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true });
+    syncNow();
+    setInterval(syncNow, 20000);
   });
 })();
 </script>
