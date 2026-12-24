@@ -1561,21 +1561,54 @@
     ta.style.height = Math.max(56, lines * 26 + 18) + 'px';
   }
 
+  function toIsoDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    // รูปแบบ 2027-01-05 อยู่แล้ว
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+
+    // รูปแบบไทย เช่น "5 มกราคม 2570" หรือ "4 ม.ค. 2570"
+    const months = {
+      'ม.ค.': '01', 'มกราคม': '01',
+      'ก.พ.': '02', 'กุมภาพันธ์': '02',
+      'มี.ค.': '03', 'มีนาคม': '03',
+      'เม.ย.': '04', 'เมษายน': '04',
+      'พ.ค.': '05', 'พฤษภาคม': '05',
+      'มิ.ย.': '06', 'มิถุนายน': '06',
+      'ก.ค.': '07', 'กรกฎาคม': '07',
+      'ส.ค.': '08', 'สิงหาคม': '08',
+      'ก.ย.': '09', 'กันยายน': '09',
+      'ต.ค.': '10', 'ตุลาคม': '10',
+      'พ.ย.': '11', 'พฤศจิกายน': '11',
+      'ธ.ค.': '12', 'ธันวาคม': '12'
+    };
+    m = s.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{4})/);
+    if (m) {
+      let year = Number(m[3]);
+      if (year > 2400) year -= 543;
+      return `${year}-${months[m[2]]}-${m[1].padStart(2, '0')}`;
+    }
+    return '';
+  }
+
   function getSelectedIsoDate() {
     const text = document.body.innerText || '';
-    const m = text.match(/วันที่\s*:\s*(\d{1,2})\s*ม\.ค\.\s*2570/);
+    const m = text.match(/วันที่\s*:\s*([^\n]+)/);
     if (!m) return '';
-    return '2027-01-' + String(m[1]).padStart(2, '0');
+    return toIsoDate(m[1]);
   }
 
   function applyCustomers(entries) {
-    if (!Array.isArray(entries) || !entries.length) return;
+    if (!Array.isArray(entries)) return;
     const selectedDate = getSelectedIsoDate();
+    if (!selectedDate) return;
 
     const grouped = {};
     entries.forEach((item) => {
-      const date = String(item.date || '').trim();
-      if (selectedDate && date && date !== selectedDate) return;
+      const entryDate = toIsoDate(item.date);
+      if (!entryDate || entryDate !== selectedDate) return;
+
       const sales = String(item.sales || '').trim();
       const cust = normalizeCustomers(item.customer);
       if (!sales || !cust) return;
@@ -1587,16 +1620,15 @@
       const tds = Array.from(tr.querySelectorAll('td'));
       if (tds.length < 4) return;
       const rowText = (tr.innerText || '').replace(/\s+/g, ' ');
-      const salesName = Object.keys(grouped).find((name) => rowText.includes(name));
-      if (!salesName) return;
-
-      const text = grouped[salesName].join('\n');
       const customerTd = tds[3];
       const ta = customerTd.querySelector('textarea');
 
+      const salesName = Object.keys(grouped).find((name) => rowText.includes(name));
+      const nextText = salesName ? grouped[salesName].join('\n') : '-';
+
       if (ta) {
-        if (ta.value !== text) {
-          ta.value = text;
+        if (ta.value !== nextText) {
+          ta.value = nextText;
           ta.dispatchEvent(new Event('input', { bubbles: true }));
           ta.dispatchEvent(new Event('change', { bubbles: true }));
         }
@@ -1604,8 +1636,8 @@
         ta.style.whiteSpace = 'pre-line';
         ta.style.overflowY = 'hidden';
         fitTextarea(ta);
-      } else if (customerTd.innerText.trim() !== text) {
-        customerTd.innerText = text;
+      } else if (customerTd.innerText.trim() !== nextText) {
+        customerTd.innerText = nextText;
         customerTd.style.whiteSpace = 'pre-line';
       }
     });
