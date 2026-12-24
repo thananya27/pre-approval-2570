@@ -1609,13 +1609,35 @@
     return toIsoDate(m[1]);
   }
 
-  function getDraftKey(dateIso, salesName) {
-    return `${DRAFT_PREFIX}${dateIso}:${salesName}`;
+  function clearDraftsForDate(dateIso) {
+    try {
+      const prefix = dateIso ? `${DRAFT_PREFIX}${dateIso}:` : DRAFT_PREFIX;
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith(prefix)) sessionStorage.removeItem(k);
+      });
+    } catch (_) {}
+  }
+
+  function clearAllCustomerUI(dateIso) {
+    clearDraftsForDate(dateIso);
+    document.querySelectorAll('tbody tr, table tr').forEach((tr) => {
+      const tds = Array.from(tr.querySelectorAll('td'));
+      if (tds.length < 4) return;
+      const ta = tds[3].querySelector('textarea');
+      if (ta) {
+        ta.dataset.dirty = '0';
+        ta.dataset.sheetText = '-';
+        ta.value = '-';
+        fitTextarea(ta);
+      } else {
+        tds[3].innerText = '-';
+      }
+    });
   }
 
   function readDraft(dateIso, salesName) {
     try {
-      return sessionStorage.getItem(getDraftKey(dateIso, salesName));
+      return sessionStorage.getItem(`${DRAFT_PREFIX}${dateIso}:${salesName}`);
     } catch (_) {
       return null;
     }
@@ -1623,13 +1645,7 @@
 
   function writeDraft(dateIso, salesName, value) {
     try {
-      sessionStorage.setItem(getDraftKey(dateIso, salesName), value);
-    } catch (_) {}
-  }
-
-  function clearDraft(dateIso, salesName) {
-    try {
-      sessionStorage.removeItem(getDraftKey(dateIso, salesName));
+      sessionStorage.setItem(`${DRAFT_PREFIX}${dateIso}:${salesName}`, value);
     } catch (_) {}
   }
 
@@ -1659,7 +1675,7 @@
     };
 
     ta.addEventListener('focus', () => {
-      if (blockIfLocked({ preventDefault() {}, stopPropagation() {} })) return;
+      blockIfLocked({ preventDefault() {}, stopPropagation() {} });
     }, true);
 
     ['beforeinput', 'paste', 'drop'].forEach((evName) => {
@@ -1673,7 +1689,9 @@
         const salesName = ta.dataset.draftSales || '';
         const sheetText = ta.dataset.sheetText || '-';
         ta.dataset.dirty = '0';
-        if (dateIso && salesName) clearDraft(dateIso, salesName);
+        if (dateIso && salesName) {
+          try { sessionStorage.removeItem(`${DRAFT_PREFIX}${dateIso}:${salesName}`); } catch (_) {}
+        }
         ta.value = sheetText;
         fitTextarea(ta);
       }
@@ -1760,7 +1778,9 @@
           ta.dataset.dirty = '1';
           ta.dataset.draftDate = selectedDate;
         } else if (!isDirtySameDate) {
-          if (draft === sheetText) clearDraft(selectedDate, rowSalesKey);
+          if (draft === sheetText) {
+            try { sessionStorage.removeItem(`${DRAFT_PREFIX}${selectedDate}:${rowSalesKey}`); } catch (_) {}
+          }
           ta.dataset.dirty = '0';
           if (ta.value !== sheetText) {
             ta.value = sheetText;
@@ -1774,6 +1794,25 @@
       }
     });
   }
+
+  // ดักปุ่มล้างข้อมูล / รีเซ็ตเดือนนี้ เพื่อล้าง draft ค้างใน sessionStorage ทันที
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (/ล้าง|รีเซ็ต|clear|reset/i.test(label)) {
+      const isMonthReset = /เดือน/.test(label);
+      const dateIso = isMonthReset ? '' : getSelectedIsoDate();
+      setTimeout(() => {
+        clearAllCustomerUI(dateIso);
+        if (Array.isArray(window.__LATEST_SHEET_ENTRIES__)) {
+          window.__LATEST_SHEET_ENTRIES__ = isMonthReset
+            ? []
+            : window.__LATEST_SHEET_ENTRIES__.filter((it) => toIsoDate(it.date) !== dateIso);
+        }
+      }, 150);
+    }
+  }, true);
 
   async function syncNow() {
     try {
